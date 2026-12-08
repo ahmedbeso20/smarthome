@@ -31,9 +31,26 @@ export function MqttLogView({
   const topics = useMemo(() => buildTopics(prefix), [prefix]);
   const [filter, setFilter] = useState<'all' | LogCategory>('all');
   const [query, setQuery] = useState('');
-  const [pubTopic, setPubTopic] = useState(topics.relaySet);
+  const [topicOverride, setTopicOverride] = useState<{ prefix: string; value: string } | null>(null);
   const [pubPayload, setPubPayload] = useState('ON');
   const [pubRetain, setPubRetain] = useState(false);
+
+  const pubTopic = topicOverride && topicOverride.prefix === prefix ? topicOverride.value : topics.relaySet;
+  const setPubTopic = (value: string) => setTopicOverride({ prefix, value });
+
+  const quickCommands = useMemo(
+    () => [
+      { label: 'تشغيل التكييف', topic: topics.relaySet, payload: 'ON' },
+      { label: 'فتح الباب Servo', topic: topics.doorSet, payload: 'OPEN' },
+      { label: 'قفل الباب Servo', topic: topics.doorSet, payload: 'LOCK' },
+      { label: 'مروحة 80%', topic: topics.fanSet, payload: '80' },
+      { label: 'غلق صمام المياه', topic: topics.valveSet, payload: 'CLOSE' },
+      { label: 'إضاءة RGB دافئة', topic: topics.rgbSet, payload: '{"on":true,"r":255,"g":196,"b":120,"brightness":85}' },
+      { label: 'اختبار الصافرة', topic: topics.alarmSet, payload: 'TEST' },
+      { label: 'وضع المغادرة', topic: topics.profileSet, payload: 'away' },
+    ],
+    [topics],
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,8 +81,25 @@ export function MqttLogView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-slate-900">نشر رسالة MQTT مباشرة (Publish)</h2>
           <span className="text-xs text-slate-500">
-            يُرسل عبر البروكر في الوضع الحي، ويُطبّق محلياً في وضع المحاكاة
+            يُرسل عبر البروكر في الوضع الحي، ويُنفّذ فوراً على كل أجهزة المحاكي الافتراضي في وضع المحاكاة
           </span>
+        </div>
+
+        {/* Quick Hardware MQTT Presets */}
+        <div className="flex flex-wrap items-center gap-1.5">
+          {quickCommands.map((qc) => (
+            <button
+              key={qc.label}
+              type="button"
+              onClick={() => {
+                setPubTopic(qc.topic);
+                setPubPayload(qc.payload);
+              }}
+              className="px-2.5 py-1 text-[11px] font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md cursor-pointer"
+            >
+              {qc.label}
+            </button>
+          ))}
         </div>
 
         <form onSubmit={handlePublish} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
@@ -189,7 +223,7 @@ export function MqttLogView({
           <div className="py-12 text-center bg-slate-50 border border-dashed border-slate-200 rounded-lg">
             <p className="text-sm font-semibold text-slate-700">لا توجد رسائل مطابقة حالياً</p>
             <p className="text-xs text-slate-500 mt-1">
-              جرّب تغيير عامل التصفية أو تنفيذ أمر تحكم من لوحة التحكم.
+              جرّب تغيير عامل التصفية أو تنفيذ أمر تحكم من لوحة التحكم أو محاكي الهاردوير.
             </p>
           </div>
         ) : (

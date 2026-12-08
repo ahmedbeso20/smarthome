@@ -10,7 +10,24 @@ export type TransportPreference = 'auto' | 'direct-wss' | 'vite-proxy' | 'http-b
 
 export type BrokerPresetId = 'mosquitto' | 'emqx' | 'hivemq' | 'custom';
 
-export type LcdMode = 'telemetry' | 'status' | 'custom';
+export type LcdMode = 'telemetry' | 'status' | 'security' | 'custom';
+
+export type HardwarePartId =
+  | 'esp32'
+  | 'lcd'
+  | 'dht22'
+  | 'mq2'
+  | 'ldr'
+  | 'pir'
+  | 'ultrasonic'
+  | 'water'
+  | 'relay'
+  | 'valve'
+  | 'servo'
+  | 'fan'
+  | 'rgb'
+  | 'buzzer'
+  | 'keypad';
 
 export interface BrokerConfig {
   preset: BrokerPresetId;
@@ -30,6 +47,15 @@ export interface ThermostatConfig {
   hysteresis: number;
 }
 
+export interface RgbLightState {
+  on: boolean;
+  r: number;
+  g: number;
+  b: number;
+  brightness: number; // 0..100
+  autoByLdr: boolean;
+}
+
 export interface TelemetryPoint {
   ts: number;
   temp: number;
@@ -39,17 +65,38 @@ export interface TelemetryPoint {
   motion: boolean;
   relay: boolean;
   alarmActive: boolean;
+  fanSpeed?: number;
+  waterLevel?: number;
+  distanceCm?: number;
+  powerWatts?: number;
 }
 
 export interface DeviceState {
+  powerOn: boolean;
+  booting: boolean;
   deviceOnline: boolean;
   temp: number;
   hum: number;
   gas: number;
   light: number;
   motion: boolean;
+  pirHoldTicks: number;
+  distanceCm: number;
+  waterLevel: number;
   relay: boolean;
   relaySource: 'manual' | 'thermostat' | 'profile';
+  waterValveClosed: boolean;
+  valveSource: 'manual' | 'water-safety' | 'profile';
+  doorOpen: boolean;
+  servoAngle: number; // 0 = locked, 90 = open (0..180)
+  fanSpeed: number; // 0..100 PWM %
+  fanAuto: boolean;
+  rgbLight: RgbLightState;
+  keypadBuffer: string;
+  accessPin: string;
+  failedPinAttempts: number;
+  lastAccessStatus: 'idle' | 'granted' | 'denied';
+  lastAccessLabel: string;
   alarmArmed: boolean;
   alarmActive: boolean;
   alarmMuted: boolean;
@@ -58,8 +105,12 @@ export interface DeviceState {
   thermostat: ThermostatConfig;
   uptimeSec: number;
   rssi: number;
+  freeHeapKb: number;
+  energyWh: number;
   lastUpdateTs: number;
   lcdMode: LcdMode;
+  lcdBacklight: boolean;
+  lcdContrast: number; // 0..100
   lcdCustomLine1: string;
   lcdCustomLine2: string;
   lcdLine1: string;
@@ -76,6 +127,13 @@ export interface MqttLogEntry {
   topic: string;
   payload: string;
   retain?: boolean;
+}
+
+export interface SerialLine {
+  id: string;
+  ts: number;
+  text: string;
+  tone?: 'normal' | 'boot' | 'warn' | 'cmd';
 }
 
 export interface BrokerPreset {

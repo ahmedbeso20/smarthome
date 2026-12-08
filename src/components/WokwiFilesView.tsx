@@ -36,6 +36,13 @@ export function WokwiFilesView({ config }: WokwiFilesViewProps) {
     URL.revokeObjectURL(url);
   };
 
+  const handleDownloadAll = () => {
+    const bundle = files
+      .map((f) => `// ==================== ${f.filename} ====================\n${f.content}`)
+      .join('\n\n');
+    handleDownload('smart-home-wokwi-all-files.txt', bundle);
+  };
+
   return (
     <div className="flex flex-col gap-6">
       {/* Quick-Start Steps matching README-ar.md */}
@@ -45,11 +52,21 @@ export function WokwiFilesView({ config }: WokwiFilesViewProps) {
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-slate-900">
-            ملفات Wokwi جاهزة للنسخ (6 ملفات متزامنة مع إعداداتك)
+            ملفات Wokwi جاهزة للنسخ (6 ملفات متزامنة مع كل أجهزة الهاردوير وإعداداتك)
           </h2>
-          <span className="text-xs font-mono text-slate-500" dir="ltr">
-            MQTT_PREFIX=&quot;{config.prefix}&quot; · {config.tcpHost}:{config.tcpPort}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-mono text-slate-500" dir="ltr">
+              MQTT_PREFIX=&quot;{config.prefix}&quot; · {config.tcpHost}:{config.tcpPort}
+            </span>
+            <button
+              type="button"
+              onClick={handleDownloadAll}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>تحميل كل الملفات</span>
+            </button>
+          </div>
         </div>
 
         <ol className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs text-slate-600 pt-1">
@@ -59,15 +76,15 @@ export function WokwiFilesView({ config }: WokwiFilesViewProps) {
           </li>
           <li className="bg-slate-50 border border-slate-200/80 rounded-lg p-3">
             <span className="font-bold text-slate-900 block mb-1">02. أضف الملفات الستة</span>
-            انسخ <span className="font-mono" dir="ltr">sketch.ino</span> وملفات <span className="font-mono" dir="ltr">.h</span> و<span className="font-mono" dir="ltr">diagram.json</span> و<span className="font-mono" dir="ltr">libraries.txt</span>.
+            انسخ <bdi dir="ltr" className="font-mono">sketch.ino</bdi> وملفات <bdi dir="ltr" className="font-mono">.h</bdi> و<bdi dir="ltr" className="font-mono">diagram.json</bdi> و<bdi dir="ltr" className="font-mono">libraries.txt</bdi>.
           </li>
           <li className="bg-slate-50 border border-slate-200/80 rounded-lg p-3">
             <span className="font-bold text-slate-900 block mb-1">03. شغّل المحاكاة</span>
-            اضغط Start في Wokwi ليبدأ الـESP32 الاتصال بالبروكر ونشر القراءات.
+            اضغط Start في Wokwi ليبدأ الـESP32 الاتصال بالبروكر ونشر قراءات كل الأجهزة.
           </li>
           <li className="bg-slate-50 border border-slate-200/80 rounded-lg p-3">
             <span className="font-bold text-slate-900 block mb-1">04. فعّل الاتصال الحي</span>
-            اضغط زر &laquo;الاتصال بـWokwi&raquo; في الشريط العلوي لتتحكم بالجهاز لحظياً.
+            اضغط زر &laquo;اتصال حي بـWokwi&raquo; في الشريط العلوي لتتحكم بالجهاز لحظياً.
           </li>
         </ol>
       </section>

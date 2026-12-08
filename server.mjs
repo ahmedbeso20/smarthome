@@ -116,6 +116,10 @@ function subscribeAll() {
     [`${base}/telemetry`, 0],
     [`${base}/status`, 1],
     [`${base}/relay/state`, 1],
+    [`${base}/valve/state`, 1],
+    [`${base}/door/state`, 1],
+    [`${base}/fan/state`, 1],
+    [`${base}/rgb/state`, 1],
   ]) {
     const pid = allocPid();
     const body = concatBytes([

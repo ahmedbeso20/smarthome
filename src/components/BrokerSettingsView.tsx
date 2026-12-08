@@ -91,14 +91,22 @@ export function BrokerSettingsView({
   };
 
   const topicRows: Array<{ label: string; dir: string; topic: string }> = [
-    { label: 'قراءات الحساسات (ESP32 → Web)', dir: 'SUB', topic: topics.telemetry },
+    { label: 'قراءات جميع الحساسات (ESP32 → Web)', dir: 'SUB', topic: topics.telemetry },
     { label: 'حالة الاتصال LWT (ESP32 → Web)', dir: 'SUB', topic: topics.status },
-    { label: 'تأكيد حالة المرحل (ESP32 → Web)', dir: 'SUB', topic: topics.relayState },
-    { label: 'أمر تشغيل/إيقاف المرحل (Web → ESP32)', dir: 'PUB', topic: topics.relaySet },
+    { label: 'تأكيد مرحل التكييف CH1 (ESP32 → Web)', dir: 'SUB', topic: topics.relayState },
+    { label: 'تأكيد صمام المياه CH2 (ESP32 → Web)', dir: 'SUB', topic: topics.valveState },
+    { label: 'تأكيد قفل الباب Servo (ESP32 → Web)', dir: 'SUB', topic: topics.doorState },
+    { label: 'تأكيد سرعة المروحة PWM (ESP32 → Web)', dir: 'SUB', topic: topics.fanState },
+    { label: 'تأكيد الإضاءة الذكية RGB (ESP32 → Web)', dir: 'SUB', topic: topics.rgbState },
+    { label: 'أمر مرحل التكييف (Web → ESP32)', dir: 'PUB', topic: topics.relaySet },
+    { label: 'أمر صمام المياه (Web → ESP32)', dir: 'PUB', topic: topics.valveSet },
+    { label: 'أمر فتح/قفل الباب Servo (Web → ESP32)', dir: 'PUB', topic: topics.doorSet },
+    { label: 'أمر سرعة المروحة PWM/AUTO (Web → ESP32)', dir: 'PUB', topic: topics.fanSet },
+    { label: 'أمر الإضاءة الذكية RGB JSON (Web → ESP32)', dir: 'PUB', topic: topics.rgbSet },
     { label: 'أمر الإنذار والصافرة (Web → ESP32)', dir: 'PUB', topic: topics.alarmSet },
     { label: 'تغيير وضع التشغيل Profile (Web → ESP32)', dir: 'PUB', topic: topics.profileSet },
     { label: 'إعدادات الثرموستات JSON (Web → ESP32)', dir: 'PUB', topic: topics.thermostatSet },
-    { label: 'إرسال نص إلى شاشة LCD (Web → ESP32)', dir: 'PUB', topic: topics.lcdSet },
+    { label: 'إرسال نص/إضاءة إلى LCD (Web → ESP32)', dir: 'PUB', topic: topics.lcdSet },
   ];
 
   return (

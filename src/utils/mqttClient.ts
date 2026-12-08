@@ -228,6 +228,10 @@ export class SmartHomeMqttClient {
       [topics.telemetry, 0],
       [topics.status, 1],
       [topics.relayState, 1],
+      [topics.valveState, 1],
+      [topics.doorState, 1],
+      [topics.fanState, 1],
+      [topics.rgbState, 1],
     ];
     for (const [topic, qos] of list) {
       this.ws.send(buildSubscribePacket(this.allocPid(), topic, qos));
