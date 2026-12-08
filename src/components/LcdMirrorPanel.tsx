@@ -1,23 +1,26 @@
 import { useState } from 'react';
-import { Monitor, Send } from 'lucide-react';
+import { Monitor, Send, Sun } from 'lucide-react';
 import type { DeviceState, LcdMode } from '../types/smartHome';
 import { formatLcdLine } from '../utils/smartHomeEngine';
 
 interface LcdMirrorPanelProps {
   device: DeviceState;
   onChangeMode: (mode: LcdMode) => void;
+  onToggleBacklight?: () => void;
   onSendCustomText: (line1: string, line2: string) => void;
 }
 
 const LCD_MODES: Array<{ id: LcdMode; label: string }> = [
   { id: 'telemetry', label: 'قراءات الحساسات' },
   { id: 'status', label: 'حالة التشغيل' },
+  { id: 'security', label: 'الأمان والأبواب' },
   { id: 'custom', label: 'نص مخصص' },
 ];
 
 export function LcdMirrorPanel({
   device,
   onChangeMode,
+  onToggleBacklight,
   onSendCustomText,
 }: LcdMirrorPanelProps) {
   const [draftLine1, setDraftLine1] = useState(device.lcdCustomLine1);
@@ -26,6 +29,7 @@ export function LcdMirrorPanel({
 
   const line1Chars = formatLcdLine(device.lcdLine1).split('');
   const line2Chars = formatLcdLine(device.lcdLine2).split('');
+  const on = device.powerOn;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,6 +37,14 @@ export function LcdMirrorPanel({
     setSentNotice(true);
     window.setTimeout(() => setSentNotice(false), 2000);
   };
+
+  const screenClass = !on
+    ? 'bg-slate-950 border-slate-800 text-slate-700'
+    : !device.lcdBacklight
+      ? 'bg-[#364723] border-[#1f2937] text-[#83a655]'
+      : device.alarmActive
+        ? 'bg-[#dc2626] border-[#7f1d1d] text-white'
+        : 'bg-[#84b049] border-[#1f2937] text-[#11240a]';
 
   return (
     <section
@@ -47,49 +59,75 @@ export function LcdMirrorPanel({
           </h2>
         </div>
 
-        <div
-          role="group"
-          aria-label="وضع عرض شاشة LCD"
-          className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg"
-        >
-          {LCD_MODES.map((m) => {
-            const active = device.lcdMode === m.id;
-            return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => onChangeMode(m.id)}
-                aria-pressed={active}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {m.label}
-              </button>
-            );
-          })}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="وضع عرض شاشة LCD"
+            className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg"
+          >
+            {LCD_MODES.map((m) => {
+              const active = device.lcdMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => onChangeMode(m.id)}
+                  aria-pressed={active}
+                  className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {onToggleBacklight && (
+            <button
+              type="button"
+              onClick={onToggleBacklight}
+              aria-pressed={device.lcdBacklight}
+              title="تبديل الإضاءة الخلفية للشاشة"
+              className={`inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
+                device.lcdBacklight
+                  ? 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                  : 'bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200'
+              }`}
+            >
+              <Sun className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{device.lcdBacklight ? 'إضاءة ON' : 'إضاءة OFF'}</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Physical HD44780 Hardware Module Casing */}
       <div className="rounded-xl bg-slate-900 p-4 border border-slate-800 shadow-inner">
         <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-3" dir="ltr">
-          <span>HD44780 · 16x2 I2C</span>
-          <span>{device.alarmActive ? 'BACKLIGHT: ALERT' : 'BACKLIGHT: ON'}</span>
+          <span>HD44780 · 16x2 I2C (0x27)</span>
+          <span>
+            {!on
+              ? 'POWER: OFF'
+              : !device.lcdBacklight
+                ? 'BACKLIGHT: OFF'
+                : device.alarmActive
+                  ? 'BACKLIGHT: ALERT'
+                  : `BACKLIGHT: ON · CONTRAST ${device.lcdContrast}%`}
+          </span>
         </div>
 
         <div
           data-testid="lcd-display"
           dir="ltr"
-          className={`lcd-screen-grid rounded-lg border-4 px-2 sm:px-3 py-3.5 sm:py-4 ${
-            device.alarmActive
-              ? 'bg-[#dc2626] border-[#7f1d1d] text-white'
-              : 'bg-[#84b049] border-[#1f2937] text-[#11240a]'
-          }`}
+          className={`lcd-screen-grid rounded-lg border-4 px-2 sm:px-3 py-3.5 sm:py-4 transition-colors ${screenClass}`}
         >
-          <div className="grid grid-cols-16 gap-0.5 sm:gap-1 font-mono text-sm sm:text-xl md:text-2xl font-semibold tracking-normal leading-none select-all">
+          <div
+            style={{ opacity: on ? Math.max(0.28, device.lcdContrast / 100) : 0.15 }}
+            className="grid grid-cols-16 gap-0.5 sm:gap-1 font-mono text-sm sm:text-xl md:text-2xl font-semibold tracking-normal leading-none select-all"
+          >
             {line1Chars.map((ch, idx) => (
               <span
                 key={`l1-${idx}`}
@@ -101,7 +139,10 @@ export function LcdMirrorPanel({
               </span>
             ))}
           </div>
-          <div className="grid grid-cols-16 gap-0.5 sm:gap-1 font-mono text-sm sm:text-xl md:text-2xl font-semibold tracking-normal leading-none mt-1.5 select-all">
+          <div
+            style={{ opacity: on ? Math.max(0.28, device.lcdContrast / 100) : 0.15 }}
+            className="grid grid-cols-16 gap-0.5 sm:gap-1 font-mono text-sm sm:text-xl md:text-2xl font-semibold tracking-normal leading-none mt-1.5 select-all"
+          >
             {line2Chars.map((ch, idx) => (
               <span
                 key={`l2-${idx}`}
@@ -116,7 +157,7 @@ export function LcdMirrorPanel({
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
-          <span>مطابقة لحظية لما يظهر على وحدة Wokwi LCD1602</span>
+          <span>مطابقة لحظية لما يظهر على شاشة المحاكي ووحدة Wokwi LCD1602</span>
           <span className="font-mono tabular-nums" dir="ltr">
             SDA:GPIO21 · SCL:GPIO22
           </span>
@@ -183,7 +224,8 @@ export function LcdMirrorPanel({
         <div className="flex items-center justify-end gap-2">
           <button
             type="submit"
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            disabled={!on}
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-blue-700 hover:bg-blue-800 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" aria-hidden="true" />
             <span>إرسال إلى الشاشة</span>

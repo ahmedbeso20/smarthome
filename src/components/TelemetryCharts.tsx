@@ -8,12 +8,13 @@ interface TelemetryChartsProps {
   onClearHistory: () => void;
 }
 
-type ChannelId = 'climate' | 'gas' | 'light';
+type ChannelId = 'climate' | 'gas' | 'light' | 'hardware';
 
 const CHANNELS: Array<{ id: ChannelId; label: string }> = [
   { id: 'climate', label: 'الحرارة والرطوبة' },
-  { id: 'gas', label: 'الغاز وجودة الهواء' },
-  { id: 'light', label: 'الإضاءة المحيطة' },
+  { id: 'gas', label: 'الغاز' },
+  { id: 'light', label: 'الإضاءة' },
+  { id: 'hardware', label: 'المروحة والمياه' },
 ];
 
 const W = 720;
@@ -101,6 +102,32 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
       };
     }
 
+    if (channel === 'hardware') {
+      const fans = history.map((p) => p.fanSpeed ?? 0);
+      const waters = history.map((p) => p.waterLevel ?? 0);
+      return {
+        min: 0,
+        max: 100,
+        unit: '%',
+        series: [
+          {
+            label: 'مروحة الشفط (%)',
+            color: '#0891b2',
+            path: buildPath(fans, 0, 100),
+            values: fans,
+            unit: '%',
+          },
+          {
+            label: 'تسرب المياه (%)',
+            color: '#0284c7',
+            path: buildPath(waters, 0, 100),
+            values: waters,
+            unit: '%',
+          },
+        ],
+      };
+    }
+
     const lights = history.map((p) => p.light);
     return {
       min: 0,
@@ -171,7 +198,7 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
                   type="button"
                   onClick={() => setChannel(c.id)}
                   aria-pressed={active}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -190,7 +217,7 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>تصدير CSV</span>
+            <span>CSV</span>
           </button>
 
           <button
@@ -225,16 +252,22 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
               حد الإنذار (450 ppm)
             </span>
           )}
+          {channel === 'hardware' && (
+            <span className="inline-flex items-center gap-1.5 text-rose-700 font-medium">
+              <span className="w-3 h-0.5 border-t border-dashed border-rose-600 inline-block" aria-hidden="true" />
+              حد تسرب المياه (60%)
+            </span>
+          )}
         </div>
 
         {activePoint ? (
-          <div className="flex flex-wrap items-center gap-3 font-mono tabular-nums text-slate-800" dir="ltr">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono tabular-nums text-slate-800" dir="ltr">
             <span>{formatTime(activePoint.ts)}</span>
-            <span aria-hidden="true">·</span>
             <span>T:{activePoint.temp.toFixed(1)}°C</span>
             <span>H:{activePoint.hum}%</span>
             <span>G:{activePoint.gas}ppm</span>
-            <span>L:{activePoint.light}%</span>
+            <span>FAN:{activePoint.fanSpeed ?? 0}%</span>
+            <span>W:{activePoint.waterLevel ?? 0}%</span>
           </div>
         ) : (
           <span className="text-slate-400">مرّر المؤشر فوق الرسم لمعاينة القيم الدقيقة</span>
@@ -264,7 +297,6 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
               setHoverIdx(idx);
             }}
           >
-            {/* Horizontal grid lines */}
             {yTicks.map((t) => (
               <g key={t.y}>
                 <line
@@ -286,7 +318,6 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
               </g>
             ))}
 
-            {/* Gas alarm threshold line */}
             {channel === 'gas' && (
               <line
                 x1={PAD_L}
@@ -299,7 +330,18 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
               />
             )}
 
-            {/* Data series lines */}
+            {channel === 'hardware' && (
+              <line
+                x1={PAD_L}
+                y1={PAD_T + PLOT_H - (60 / 100) * PLOT_H}
+                x2={W - PAD_R}
+                y2={PAD_T + PLOT_H - (60 / 100) * PLOT_H}
+                stroke="#e11d48"
+                strokeWidth="1.25"
+                strokeDasharray="5 4"
+              />
+            )}
+
             {chartData.series.map((s) => (
               <path
                 key={s.label}
@@ -312,7 +354,6 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
               />
             ))}
 
-            {/* Crosshair & points */}
             {activeIndex !== null && (
               <g>
                 <line
@@ -343,7 +384,6 @@ export function TelemetryCharts({ history, onClearHistory }: TelemetryChartsProp
               </g>
             )}
 
-            {/* X-axis timestamps */}
             {[0, Math.floor((history.length - 1) / 2), history.length - 1]
               .filter((v, idx, arr) => arr.indexOf(v) === idx)
               .map((idx, pos, list) => {

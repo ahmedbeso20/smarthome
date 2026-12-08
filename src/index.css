@@ -37,6 +37,88 @@
   background-size: 4px 4px;
 }
 
+/* Hardware Simulator Animations */
+@keyframes hw-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hw-pulse-ring {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes hw-wire-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes hw-airflow {
+  0% {
+    stroke-dashoffset: 20;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.45;
+  }
+}
+
+@keyframes hw-smoke-rise {
+  0% {
+    transform: translateY(4px) scale(0.85);
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateY(-16px) scale(1.25);
+    opacity: 0;
+  }
+}
+
+.hw-fan-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation-name: hw-spin;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.hw-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hw-pulse-ring 1.3s ease-out infinite;
+}
+
+.hw-wire-active {
+  stroke-dasharray: 6 6;
+  animation: hw-wire-flow 0.75s linear infinite;
+}
+
+.hw-airflow {
+  stroke-dasharray: 5 5;
+  animation: hw-airflow 0.9s linear infinite;
+}
+
+.hw-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hw-smoke-rise 1.8s ease-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
