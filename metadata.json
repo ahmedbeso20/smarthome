@@ -1,0 +1,5 @@
+{
+  "name": "Smart Home Dashboard (ESP32 + Wokwi MQTT)",
+  "description": "Live IoT Smart Home Dashboard connected to a simulated ESP32 in Wokwi via MQTT over WebSockets (WSS), with 16x2 LCD mirror, relay/alarm/profile controls, thermostat automation, timeseries charts, and ready-to-copy Wokwi firmware files.",
+  "requestFramePermissions": []
+}
